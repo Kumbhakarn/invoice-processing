@@ -1,0 +1,20 @@
+# Tells Prometheus to scrape the backend's /metrics endpoint in every environment.
+# Apply only after the backend exposes /metrics (docs/kubernetes-and-monitoring.md, section 6).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: docextract-backend
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - docextract-dev
+      - docextract-uat
+      - docextract-prod
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: docextract-backend
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s

@@ -1,0 +1,31 @@
+# uat environment. deploy.yml appends an "images:" block with the exact image tag
+# at deploy time, so don't add one here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: docextract-uat
+
+labels:
+  - pairs:
+      environment: uat
+
+resources:
+  - namespace.yaml
+  - ../../base
+
+configMapGenerator:
+  - name: docextract-config
+    behavior: merge
+    literals:
+      - LOG_LEVEL=DEBUG
+
+patches:
+  # Replace with your real host name. No domain yet? Use <name>.<server-ip>.sslip.io,
+  # e.g. uat.203.0.113.10.sslip.io, which resolves to that IP for free.
+  - target:
+      kind: Ingress
+      name: docextract
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: uat.docextract.example.com

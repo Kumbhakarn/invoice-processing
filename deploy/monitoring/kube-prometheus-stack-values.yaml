@@ -1,0 +1,45 @@
+# Values for the prometheus-community/kube-prometheus-stack Helm chart
+# (Prometheus + Grafana + Alertmanager + node/pod metrics + ready-made dashboards).
+# Install: see docs/kubernetes-and-monitoring.md, section 5.
+
+grafana:
+  admin:
+    # Created by hand: kubectl -n monitoring create secret generic grafana-admin ...
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  persistence:
+    enabled: true
+    size: 2Gi
+
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    # Pick up ServiceMonitors from any namespace, not only ones labelled for this release.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        memory: 2Gi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 10Gi
+
+# k3s runs these control-plane parts inside its own binary, so Prometheus can't scrape
+# them as separate targets. Leaving them on gives permanent "TargetDown" alerts.
+# If you use a full Kubernetes distribution instead of k3s, delete this block.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+kubeEtcd:
+  enabled: false
