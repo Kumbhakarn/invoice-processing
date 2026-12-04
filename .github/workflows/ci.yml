@@ -72,16 +72,16 @@ jobs:
   frontend-e2e:
     name: Frontend (Playwright, mock mode)
     runs-on: ubuntu-latest
+    # Playwright's official image ships Chromium and its system libraries, so there is no
+    # "playwright install" step, and the job doesn't depend on which Ubuntu ubuntu-latest is.
+    # The tag must match @playwright/test in frontend/package.json (1.50.1): bump both together.
+    container:
+      image: mcr.microsoft.com/playwright:v1.50.1-noble
+      options: --user 1001
     defaults:
       run:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
