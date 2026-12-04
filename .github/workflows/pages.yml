@@ -1,0 +1,52 @@
+# Free public demo on GitHub Pages: the frontend in mock mode.
+# No backend, no database, no AI calls, so it costs nothing and can't spend your API credits.
+# One-time setup: Settings > Pages > Source: "GitHub Actions", and in
+# Settings > Environments > github-pages allow tags matching "v*".
+name: Demo site (GitHub Pages)
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # The site is served from /<repo-name>/, so assets need that base path.
+      - run: npm run build -- --base="/${REPO_NAME}/"
+        env:
+          VITE_USE_MOCK: "true"
+          REPO_NAME: ${{ github.event.repository.name }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,25 @@
+# Shared manifests for every environment. Overlays in ../overlays/<env> set the
+# namespace, hostname and per-environment settings. Image names here are
+# placeholders; deploy.yml pins the real ghcr.io image and tag at deploy time.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: docextract
+
+resources:
+  - postgres.yaml
+  - backend.yaml
+  - frontend.yaml
+  - ingress.yaml
+
+# Non-secret settings. Anything not listed uses the default in
+# backend/src/docextract/core/config.py. Secrets live in the "docextract-secrets"
+# Secret, which you create by hand in each namespace (see docs/kubernetes-and-monitoring.md).
+configMapGenerator:
+  - name: docextract-config
+    literals:
+      - LOG_LEVEL=INFO
+      - EVIDENCE_OCR_ENGINE=rapidocr
+      - DOCUMENT_STORAGE_DIR=/data/documents
