@@ -22,7 +22,7 @@ ENV PATH="/opt/venv/bin:$PATH" \
 WORKDIR /app
 RUN groupadd --system --gid 10001 docextract \
     && useradd --system --uid 10001 --gid docextract --home-dir /home/docextract docextract \
-    && mkdir -p /data/documents \
+    && mkdir -p /data/documents /home/docextract \
     && chown -R docextract:docextract /data /home/docextract
 COPY --from=builder --chown=docextract:docextract /opt/venv /opt/venv
 COPY --from=builder --chown=docextract:docextract /app/src ./src
