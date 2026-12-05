@@ -9,7 +9,7 @@ import './styles.css';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 30_000 }, mutations: { retry: false } } });
 if (isMockMode()) installMocks();
-export function Bootstrap() { return <QueryClientProvider client={queryClient}><ErrorBoundary><div className="min-h-screen bg-paper text-ink" id="app-shell"><App renderWorkspace={(props) => <Workspace {...props}/>} /></div></ErrorBoundary></QueryClientProvider>; }
+export function Bootstrap() { return <QueryClientProvider client={queryClient}><ErrorBoundary><div className="bg-paper text-ink" id="app-shell"><App renderWorkspace={(props) => <Workspace {...props}/>} /></div></ErrorBoundary></QueryClientProvider>; }
 class ErrorBoundary extends React.Component<React.PropsWithChildren, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }

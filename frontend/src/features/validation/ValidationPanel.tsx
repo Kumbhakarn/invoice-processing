@@ -5,7 +5,7 @@ export function ValidationPanel({ data, onSelectField }: { data: Record<string, 
   const query = useValidation(data);
   if (!data) return <div className="rounded-xl border border-black/10 bg-white p-4 text-sm text-black/50">Validation appears when extraction data is available.</div>;
   if (query.isPending) return <div className="animate-pulse rounded-xl border border-black/10 bg-white p-4 text-sm text-black/50">Checking business rules…</div>;
-  if (query.isError) return <div role="status" className="rounded-xl border border-amber/20 bg-amber/5 p-4 text-sm text-amber">Validation is temporarily unavailable. Your extracted data is unchanged.</div>;
+  if (query.isError) return <div role="status" className="rounded-xl border border-amber/20 bg-amber/5 p-4 text-sm text-amber dark:text-amber-300">Validation is temporarily unavailable. Your extracted data is unchanged.</div>;
   const result = query.data;
   const errors = result.issues.filter((item) => item.severity === 'error'); const warnings = result.issues.filter((item) => item.severity === 'warning');
   const status = result.status;

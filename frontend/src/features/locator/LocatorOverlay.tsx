@@ -34,7 +34,9 @@ export function LocatorOverlay({ view, onPageRequest }: { view: ExtractionView; 
         const pageRect = page.getBoundingClientRect();
         const pixels = boxToPixels(box, pageRect.width, pageRect.height);
         const rect = { left: pageRect.left + pixels.left, top: pageRect.top + pixels.top, right: pageRect.left + pixels.left + pixels.width, bottom: pageRect.top + pixels.top + pixels.height };
-        const viewportRect = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+        // Pages scroll inside the viewer, so its scroller (not the window) is the visible area for the highlight.
+        const scroller = host.parentElement?.querySelector<HTMLElement>('[data-document-scroll]')?.getBoundingClientRect();
+        const viewportRect = scroller ? { left: scroller.left, top: scroller.top, right: scroller.right, bottom: scroller.bottom } : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
         const direction = getDirection(rect, viewportRect);
         if (direction === 'visible') {
           setEdge(null);
