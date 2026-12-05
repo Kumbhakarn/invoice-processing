@@ -119,3 +119,75 @@ test('offers JSON and CSV exports', async ({ page }) => {
   await page.getByText(/export csv/i).click();
   await expect(csvDownload).resolves.toBeTruthy();
 });
+test.describe('workspace layout', () => {
+  test.use({ viewport: { width: 1280, height: 720 } });
+
+  test('scrolls the document and fields panels independently without scrolling the window', async ({ page }) => {
+    await uploadDocument(page);
+    const heading = page.getByRole('heading', { name: /invoice fields/i });
+    await expect(heading).toBeVisible({ timeout: 10_000 });
+    const fields = page.locator('[data-fields-scroll]');
+    const documentScroll = page.locator('[data-document-scroll]');
+    const scrollTop = (locator: typeof fields) => locator.evaluate((element) => element.scrollTop);
+
+    await fields.hover();
+    await page.mouse.wheel(0, 1200);
+    await expect.poll(() => scrollTop(fields)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.getByRole('button', { name: 'Zoom in' })).toBeInViewport();
+    await expect(heading).toBeInViewport();
+
+    const fieldsOffset = await scrollTop(fields);
+    await documentScroll.hover();
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => scrollTop(documentScroll)).toBeGreaterThan(0);
+    expect(await scrollTop(fields)).toBe(fieldsOffset);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.getByRole('button', { name: 'Zoom in' })).toBeInViewport();
+  });
+
+  test('J and K move between issues without focusing or editing fields', async ({ page }) => {
+    await uploadDocument(page, 'low-confidence-invoice.pdf');
+    const documentType = page.getByRole('textbox', { name: 'Document type' });
+    const invoiceNumber = page.getByRole('textbox', { name: 'Invoice number' });
+    await expect(invoiceNumber).toHaveValue('CI-2048-17', { timeout: 10_000 });
+    const selected = page.locator('[data-field-path][aria-current="true"]');
+    const values = () => page.locator('[data-field-input]').evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+    const original = await values();
+
+    await page.keyboard.press('j');
+    await expect(selected).toHaveAttribute('data-field-path', 'document_type');
+    await expect(documentType).not.toBeFocused();
+    await page.keyboard.press('j');
+    await expect(selected).toHaveAttribute('data-field-path', 'invoice_number');
+    await expect(invoiceNumber).not.toBeFocused();
+    await page.keyboard.press('k');
+    await expect(selected).toHaveAttribute('data-field-path', 'document_type');
+    expect(await values()).toEqual(original);
+
+    // Inside a field, J is ordinary typing: the shortcut must not move the selection or take focus away.
+    await invoiceNumber.click();
+    await expect(selected).toHaveAttribute('data-field-path', 'invoice_number');
+    await invoiceNumber.press('End');
+    await page.keyboard.press('j');
+    await expect(selected).toHaveAttribute('data-field-path', 'invoice_number');
+    await expect(invoiceNumber).toBeFocused();
+    await expect(invoiceNumber).toHaveValue('CI-2048-17j');
+    await expect(documentType).toHaveValue(original[0]!);
+  });
+});
+
+test.describe('stacked workspace layout', () => {
+  test.use({ viewport: { width: 412, height: 915 } });
+
+  test('scrolls the fields tab without scrolling the window', async ({ page }) => {
+    await uploadDocument(page);
+    await page.getByRole('tab', { name: 'Fields' }).click({ timeout: 10_000 });
+    const fields = page.locator('[data-fields-scroll]');
+    await fields.hover();
+    await page.mouse.wheel(0, 1200);
+    await expect.poll(() => fields.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await expect(page.getByRole('heading', { name: /invoice fields/i })).toBeInViewport();
+  });
+});
