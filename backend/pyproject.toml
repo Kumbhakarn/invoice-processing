@@ -10,6 +10,7 @@ dependencies = [
     "fastapi[standard]>=0.115.0",
     "google-genai>=2.34.0",
     "openai>=3.42.0",
+    "opencv-python-headless>=4.5.1.48,<6.0.0",
     "pdfplumber>=0.11.10,<0.12.0",
     "Pillow>=13.0.0,<14.0.0",
     "pydantic-settings>=2.6.0",
@@ -37,6 +38,12 @@ dev = [
 line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
+
+[tool.uv]
+# rapidocr-onnxruntime requires the GUI build of OpenCV, which needs X11/GL system
+# libraries that python:3.12-slim lacks (ImportError: libxcb.so.1). Drop it and use
+# opencv-python-headless (a direct dependency above), which provides the same cv2 module.
+override-dependencies = ["opencv-python; sys_platform == 'never'"]
 
 [tool.uv.build-backend]
 module-name = "docextract"
