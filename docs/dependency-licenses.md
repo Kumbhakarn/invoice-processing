@@ -1,6 +1,6 @@
 # Locked dependency license inventory
 
-Generated from `backend/uv.lock`: 142 registry packages (including transitive and optional dependencies).
+Generated from `backend/uv.lock`: 143 registry packages (including transitive and optional dependencies).
 License labels are read from the exact release's PyPI metadata; release pages are linked for review. `UNSPECIFIED` means release metadata did not declare a license and needs maintainer review.
 
 | Package | Locked version | Declared license |
@@ -74,6 +74,7 @@ License labels are read from the exact release's PyPI metadata; release pages ar
 | [openai](https://pypi.org/project/openai/3.42.0/) | `3.42.0` | Apache-2.0 |
 | [opencv-contrib-python](https://pypi.org/project/opencv-contrib-python/4.10.0.84/) | `4.10.0.84` | Apache Software License |
 | [opencv-python](https://pypi.org/project/opencv-python/5.1.0.95/) | `5.1.0.95` | Apache Software License |
+| [opencv-python-headless](https://pypi.org/project/opencv-python-headless/5.1.0.95/) | `5.1.0.95` | Apache Software License |
 | [opentelemetry-api](https://pypi.org/project/opentelemetry-api/1.45.2/) | `1.45.2` | Apache-2.0 |
 | [opentelemetry-exporter-http-transport](https://pypi.org/project/opentelemetry-exporter-http-transport/0.66b2/) | `0.66b2` | Apache-2.0 |
 | [opentelemetry-exporter-otlp-common](https://pypi.org/project/opentelemetry-exporter-otlp-common/0.66b2/) | `0.66b2` | Apache-2.0 |
