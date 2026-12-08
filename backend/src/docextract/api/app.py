@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
+from prometheus_fastapi_instrumentator import Instrumentator
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
@@ -60,6 +61,10 @@ def create_app() -> FastAPI:
     application.include_router(evidence_router, prefix="/api")
     application.include_router(validate_router, prefix="/api")
     register_error_handlers(application)
+    Instrumentator().instrument(application).expose(
+        application,
+        include_in_schema=False,
+    )
 
     @application.middleware("http")
     async def request_logging_middleware(

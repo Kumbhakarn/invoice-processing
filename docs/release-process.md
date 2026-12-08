@@ -29,36 +29,31 @@ To run an environment's latest image anywhere: `docker pull ghcr.io/kumbhakarn/d
 
 ## One-time setup
 
-### 1. Get the pipeline files into `main` first
+### 1. Confirm the environment branches exist
 
-Every branch you create next starts from `main`, so the workflows will be on all of them.
-
-```bash
-git clone https://github.com/Kumbhakarn/invoice-processing.git
-cd invoice-processing
-git switch -c feature/ci-cd
-# copy .github/, deploy/ and docs/ from devops-kit into this folder
-git add .github deploy docs
-git commit -m "Add CI/CD pipeline, Kubernetes manifests and monitoring config"
-git push -u origin feature/ci-cd
-# open a PR feature/ci-cd -> main on GitHub and merge it
-```
-
-### 2. Create the three branches
+The CI/CD workflows and Kubernetes manifests are already in `main`. Create and push
+`dev`, `uat`, and `prod` only if they do not already exist on the remote:
 
 ```bash
 git switch main
 git pull
-git branch dev
-git branch uat
-git branch prod
-git push origin dev uat prod
+git fetch origin
+git branch --list dev uat prod
+git branch -r
 ```
 
-Pushing `dev` and `uat` starts the first **Build & Deploy** runs: CI plus image builds.
-The deploy step stays skipped until you turn it on (step 3).
+If a branch is missing, create it from `main` and push it, for example:
 
-### 3. GitHub settings
+```bash
+git switch -c dev main
+git push -u origin dev
+```
+
+Repeat for `uat` and `prod` only when each branch is absent. Pushing `dev` and `uat`
+starts the first **Build & Deploy** runs: CI plus image builds. The deploy step stays
+skipped until you turn it on (step 2).
+
+### 2. GitHub settings
 
 **Settings → General**
 - Default branch: `dev`, so new PRs target `dev`.

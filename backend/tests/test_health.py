@@ -26,3 +26,14 @@ def test_readiness_openapi_documents_success_and_database_failure() -> None:
 
     assert "200" in responses
     assert "503" in responses
+
+
+def test_metrics_endpoint_is_available_but_not_in_openapi() -> None:
+    client = TestClient(app)
+
+    response = client.get("/metrics")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/plain")
+    assert "# HELP" in response.text
+    assert "/metrics" not in client.get("/openapi.json").json()["paths"]
